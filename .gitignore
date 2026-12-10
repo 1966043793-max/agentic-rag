@@ -16,6 +16,7 @@ venv/
 data/chroma/
 data/*.pkl
 data/*.sqlite3
+data/*.db
 data/memory/
 !data/seed/
 !data/eval/
