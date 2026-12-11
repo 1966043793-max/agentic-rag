@@ -97,6 +97,32 @@ class ChatModel:
         )
         return json.loads(resp.choices[0].message.content or "{}")
 
+    def stream(self, messages: list[dict[str, Any]], temperature: float | None = None):
+        """同步流式：yield 每个 token（一个字一个字返回）。"""
+        resp = self.client.chat.completions.create(
+            model=self.model,
+            messages=messages,
+            temperature=self.temperature if temperature is None else temperature,
+            stream=True,   # 关键：开启流式
+        )
+        for chunk in resp:
+            delta = chunk.choices[0].delta
+            if delta.content:
+                yield delta.content
+
+    async def astream(self, messages: list[dict[str, Any]], temperature: float | None = None):
+        """异步流式：yield 每个 token。"""
+        resp = await self.async_client.chat.completions.create(
+            model=self.model,
+            messages=messages,
+            temperature=self.temperature if temperature is None else temperature,
+            stream=True,
+        )
+        async for chunk in resp:
+            delta = chunk.choices[0].delta
+            if delta.content:
+                yield delta.content
+
 
 class EmbeddingModel:
     """OpenAI 兼容的 embedding 封装。"""

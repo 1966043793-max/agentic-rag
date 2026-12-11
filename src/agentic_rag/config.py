@@ -51,6 +51,7 @@ class Settings(BaseSettings):
     # ---- API 服务 ----
     host: str = "0.0.0.0"
     port: int = 8000
+    api_key: str = ""  # API 鉴权密钥，客户端需在请求头 X-API-Key 中携带（为空则跳过鉴权）
 
     @property
     def llm_ready(self) -> bool:
